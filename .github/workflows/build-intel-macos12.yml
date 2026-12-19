@@ -1,0 +1,50 @@
+name: Build Herdr App (Intel macOS 12)
+
+on:
+  workflow_dispatch: # 允许在网页端手动一键触发
+
+env:
+  MACOSX_DEPLOYMENT_TARGET: "12.0" # 强制兼容 macOS 12
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-macos-x86:
+    runs-on: macos-13 # GitHub 官方提供的 Intel (x86_64) 构建机
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain (x86_64)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-apple-darwin
+
+      - name: Install just (if used by repo)
+        uses: extractions/setup-just@v2
+
+      # 如果项目包含前端界面（如 Tauri/Vite），取消下面两步的注释
+      # - name: Setup Node.js
+      #   uses: actions/setup-node@v4
+      #   with:
+      #     node-version: 20
+      # - name: Install frontend dependencies
+      #   run: npm install
+
+      - name: Build Herdr App
+        run: |
+          # 优先尝试仓库自带的 just 构建命令，若无则回退到 cargo build
+          if [ -f "justfile" ] || [ -f "Justfile" ]; then
+            just build --release || cargo build --release --target x86_64-apple-darwin
+          else
+            cargo build --release --target x86_64-apple-darwin
+          fi
+
+      - name: Package & Upload Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: herdr-app-macos12-intel
+          path: |
+            target/x86_64-apple-darwin/release/bundle/dmg/*.dmg
+            target/x86_64-apple-darwin/release/bundle/macos/*.app
+            target/x86_64-apple-darwin/release/herdr*
+          if-no-files-found: warn
