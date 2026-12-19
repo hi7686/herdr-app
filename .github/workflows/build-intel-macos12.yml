@@ -22,6 +22,11 @@ jobs:
       - name: Install just (if used by repo)
         uses: extractions/setup-just@v2
 
+      - name: Setup Zig 0.16
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.16.0
+          
       # 如果项目包含前端界面（如 Tauri/Vite），取消下面两步的注释
       # - name: Setup Node.js
       #   uses: actions/setup-node@v4
