@@ -68,9 +68,9 @@ jobs:
           # glibc, so this sets how old a distro it runs on.
           - { target: linux-x86_64, runner: ubuntu-22.04 }
           - { target: linux-aarch64, runner: ubuntu-22.04-arm }
-          - { target: macos-aarch64, runner: macos-15 }
+          - { target: macos-aarch64, runner: macos-12 }
           # Cross-build on Apple Silicon; verify the Intel binary under Rosetta.
-          - { target: macos-x86_64, rust_target: x86_64-apple-darwin, runner: macos-15 }
+          - { target: macos-x86_64, rust_target: x86_64-apple-darwin, runner: macos-12 }
           - { target: windows-x86_64, runner: windows-2022 }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
@@ -246,7 +246,7 @@ jobs:
       matrix:
         target: [macos-aarch64, macos-x86_64]
     environment: release
-    runs-on: macos-15
+    runs-on: macos-12
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -282,7 +282,7 @@ jobs:
           - { target: macos-aarch64, dmg: Herdr.dmg }
           - { target: macos-x86_64, dmg: Herdr-x86_64.dmg }
     environment: release
-    runs-on: macos-15
+    runs-on: macos-12
     timeout-minutes: 40
     continue-on-error: true
     steps:
